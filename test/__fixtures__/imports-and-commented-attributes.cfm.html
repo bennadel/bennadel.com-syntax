@@ -1,0 +1,13 @@
+<span class="pl-k">import</span> <span class="pl-c">/* models */</span> <span class="pl-smi">app.models.Task</span>;
+<span class="pl-k">import</span>
+	"<span class="pl-s">app.models.User</span>";
+
+<span class="pl-k">component</span> <span class="pl-e">extends</span> <span class="pl-c">/* shared plumbing */</span> = <span class="pl-s"><span class="pl-pds">"</span>app.BaseService<span class="pl-pds">"</span></span> {
+
+	<span class="pl-k">public</span> <span class="pl-c1">any</span> <span class="pl-k">function</span> <span class="pl-en">getUser</span>( <span class="pl-k">required</span> <span class="pl-c1">numeric</span> <span class="pl-smi">id</span> ) {
+
+		<span class="pl-k">return</span> <span class="pl-k">new</span> <span class="pl-en">User</span>( <span class="pl-smi">id</span> );
+
+	}
+
+}

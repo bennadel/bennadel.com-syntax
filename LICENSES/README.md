@@ -37,14 +37,14 @@ That is the entire reason this directory exists.
 |---|---|
 | Files | `src/grammars/cfml.tmLanguage.json`, `src/grammars/cfml-cfs.tmLanguage.json` |
 | Upstream | <https://github.com/cfmleditor/cfmleditor>, `syntaxes/` on `master` |
-| Commit | `8af4a78ebc7096224d7d3ec080fe7672badca1d6` (2025-02-18) |
+| Commit | `f24ef8f5cfa612510a7b108d1c1d4cc07a5d6e9f` (2026-11-24) |
 | License | MIT — [`cfmleditor-MIT.txt`](cfmleditor-MIT.txt) |
 | SPDX | `MIT` |
 | Copyright | 2017 KamasamaK, inherited from the vscode-cfml project cfmleditor forked |
 
 ```
-61e7d83cc25ab53816ea427175acb2e8e5ce96f78cb098a3fe2e5fbf3b88de42  cfml.tmLanguage.json
-e3681da75d487b39d5f1ba0e05d28cbbabbc869189582f4828c6c645d9d6207e  cfml-cfs.tmLanguage.json
+35d23974bb3d15e3e168970c88e579c4acd583b844a177b6b05279ccf6985832  cfml.tmLanguage.json
+16967dbf391ff36ffd852668c73d84c0ca34dab803d51e1744423ebf88bc2779  cfml-cfs.tmLanguage.json
 ```
 
 **Why they are vendored.** Linguist — and therefore starry-night, and therefore

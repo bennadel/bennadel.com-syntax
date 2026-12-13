@@ -63,7 +63,7 @@ var execFileAsync = promisify(execFile);
 
 /**
 * Vendored grammar files and their upstream SHA-256s, from cfmleditor commit
-* 8af4a78ebc7096224d7d3ec080fe7672badca1d6. Provenance and the update procedure
+* f24ef8f5cfa612510a7b108d1c1d4cc07a5d6e9f. Provenance and the update procedure
 * are in LICENSES/README.md; the same hashes appear in src/grammars/cfml.js.
 *
 * Deliberately duplicated rather than imported from the loader: a hash the code
@@ -72,9 +72,9 @@ var execFileAsync = promisify(execFile);
 */
 var SOURCES = {
 	"cfml.tmLanguage.json":
-		"61e7d83cc25ab53816ea427175acb2e8e5ce96f78cb098a3fe2e5fbf3b88de42",
+		"35d23974bb3d15e3e168970c88e579c4acd583b844a177b6b05279ccf6985832",
 	"cfml-cfs.tmLanguage.json":
-		"e3681da75d487b39d5f1ba0e05d28cbbabbc869189582f4828c6c645d9d6207e"
+		"16967dbf391ff36ffd852668c73d84c0ca34dab803d51e1744423ebf88bc2779"
 };
 
 /**
@@ -591,11 +591,9 @@ if (!UPDATE) {
 	// -- tag islands --------------------------------------------------------------
 
 	// Lucee tag islands: tag syntax between ``` fences, inside script. Upstream
-	// ships the rule in the tag grammar only, wired only at top-of-script; the
-	// tag-island patch ports it to the cfs file and wires BOTH files into the
-	// statement dispatch. Asserted inside a function body because that is the
-	// case upstream gets wrong in both grammars -- and where a cfquery island
-	// actually lives.
+	// ships the rule in the tag grammar only; the tag-island patch ports it to
+	// the cfs file. Asserted inside a function body because that is where a
+	// cfquery island actually lives, and only the statement dispatch reaches it.
 	var island = highlight(
 		"component {\n\tfunction getTasks() {\n\t\t```\n\t\t<cfquery name=\"q\">\n\t\t\tSELECT\n\t\t\t\tt.id\n\t\t\tFROM\n\t\t\t\ttask t\n\t\t</cfquery>\n\t\t```\n\t}\n}",
 		"cfc"
@@ -612,9 +610,8 @@ if (!UPDATE) {
 	assertEqual("island body carries no illegal tokens",
 		island.html.includes("pl-ii"), false);
 
-	// The same island nested in <cfscript> in a TAG file. The rule is
-	// upstream's own here, but reaching it from a function body is the patch's
-	// wiring, so this direction gets its own assertion.
+	// The same island nested in <cfscript> in a TAG file. Rule and wiring are
+	// upstream's own here; this guards the parity the cfs port is meant to have.
 	var islandInTag = highlight(
 		"<cfscript>\ncomponent {\n\tfunction getTasks() {\n\t\t```\n\t\t<cfquery name=\"q\">\n\t\t\tSELECT t.id FROM task t\n\t\t</cfquery>\n\t\t```\n\t}\n}\n</cfscript>",
 		"cfm"

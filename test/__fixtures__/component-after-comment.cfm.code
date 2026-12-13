@@ -1,0 +1,23 @@
+/* Copyright (c) Ben Nadel. MIT License. */ component singleton accessors="true" {
+
+	property name="datasource";
+
+	public array function getTasks( required numeric userID ) {
+
+		```
+		<cfquery name="local.results" datasource="#datasource#">
+			SELECT
+				t.id,
+				t.name
+			FROM
+				task t
+			WHERE
+				t.userID = <cfqueryparam value="#userID#" cfsqltype="cf_sql_integer" />
+		</cfquery>
+		```
+
+		return results;
+
+	}
+
+}

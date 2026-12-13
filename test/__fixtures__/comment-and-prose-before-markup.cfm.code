@@ -1,0 +1,7 @@
+<!--- index.cfm -- the upload page. --->
+Import the CSV file below:
+<cfoutput>
+	<form method="post" action="#cgi.script_name#">
+		<input type="file" name="upload" />
+	</form>
+</cfoutput>

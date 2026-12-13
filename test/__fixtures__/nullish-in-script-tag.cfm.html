@@ -1,0 +1,8 @@
+&lt;<span class="pl-ent">cfoutput</span>&gt;
+	&lt;<span class="pl-ent">script</span> <span class="pl-e">type</span>=<span class="pl-s"><span class="pl-pds">"</span>text/javascript<span class="pl-pds">"</span></span>&gt;
+		<span class="pl-k">var</span> <span class="pl-smi">label</span> <span class="pl-k">=</span> <span class="pl-smi">config</span>?.<span class="pl-c1">label</span> <span class="pl-k">??</span> <span class="pl-s"><span class="pl-pds">"</span>Upload<span class="pl-pds">"</span></span>;
+		<span class="pl-k">var</span> <span class="pl-smi">limit</span> <span class="pl-k">=</span> ( <span class="pl-smi">config</span>.<span class="pl-smi">limit</span> <span class="pl-k">&gt;</span> <span class="pl-c1">0</span> ) <span class="pl-k">?</span> <span class="pl-smi">config</span>.<span class="pl-smi">limit</span> <span class="pl-k">:</span> <span class="pl-c1">10</span>;
+
+		<span class="pl-c1">document</span>.<span class="pl-c1">title</span> <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">"</span>#<span class="pl-c1">encodeForJavaScript</span>( <span class="pl-c1">request</span>.<span class="pl-smi">title</span> )#<span class="pl-pds">"</span></span>;
+	&lt;/<span class="pl-ent">script</span>&gt;
+&lt;/<span class="pl-ent">cfoutput</span>&gt;

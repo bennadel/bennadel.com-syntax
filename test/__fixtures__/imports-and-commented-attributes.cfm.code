@@ -1,0 +1,13 @@
+import /* models */ app.models.Task;
+import
+	"app.models.User";
+
+component extends /* shared plumbing */ = "app.BaseService" {
+
+	public any function getUser( required numeric id ) {
+
+		return new User( id );
+
+	}
+
+}

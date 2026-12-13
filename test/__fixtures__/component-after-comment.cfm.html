@@ -1,0 +1,23 @@
+<span class="pl-c">/* Copyright (c) Ben Nadel. MIT License. */</span> <span class="pl-k">component</span> <span class="pl-e">singleton</span> <span class="pl-e">accessors</span>=<span class="pl-s"><span class="pl-pds">"</span>true<span class="pl-pds">"</span></span> {
+
+	<span class="pl-ent">property</span> <span class="pl-e">name</span>=<span class="pl-s"><span class="pl-pds">"</span>datasource<span class="pl-pds">"</span></span>;
+
+	<span class="pl-k">public</span> <span class="pl-c1">array</span> <span class="pl-k">function</span> <span class="pl-en">getTasks</span>( <span class="pl-k">required</span> <span class="pl-c1">numeric</span> <span class="pl-smi">userID</span> ) {
+
+		```
+		&lt;<span class="pl-ent">cfquery</span> <span class="pl-e">name</span>=<span class="pl-s"><span class="pl-pds">"</span>local.results<span class="pl-pds">"</span></span> <span class="pl-e">datasource</span>=<span class="pl-s"><span class="pl-pds">"</span>#<span class="pl-smi">datasource</span>#<span class="pl-pds">"</span></span>&gt;
+			<span class="pl-k">SELECT</span>
+				<span class="pl-c1">t</span>.<span class="pl-c1">id</span>,
+				<span class="pl-c1">t</span>.<span class="pl-c1">name</span>
+			<span class="pl-k">FROM</span>
+				task t
+			<span class="pl-k">WHERE</span>
+				<span class="pl-c1">t</span>.<span class="pl-c1">userID</span> <span class="pl-k">=</span> &lt;<span class="pl-ent">cfqueryparam</span> <span class="pl-e">value</span>=<span class="pl-s"><span class="pl-pds">"</span>#<span class="pl-smi">userID</span>#<span class="pl-pds">"</span></span> <span class="pl-e">cfsqltype</span>=<span class="pl-s"><span class="pl-pds">"</span>cf_sql_integer<span class="pl-pds">"</span></span> /&gt;
+		&lt;/<span class="pl-ent">cfquery</span>&gt;
+		```
+
+		<span class="pl-k">return</span> <span class="pl-smi">results</span>;
+
+	}
+
+}

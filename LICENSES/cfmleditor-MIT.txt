@@ -4,7 +4,7 @@ Applies to the vendored TextMate grammars in src/grammars/:
     cfml-cfs.tmLanguage.json
 
 Retrieved verbatim from https://github.com/cfmleditor/cfmleditor at commit
-8af4a78ebc7096224d7d3ec080fe7672badca1d6. The copyright below is KamasamaK's,
+f24ef8f5cfa612510a7b108d1c1d4cc07a5d6e9f. The copyright below is KamasamaK's,
 inherited from the vscode-cfml project that cfmleditor forked; it is reproduced
 here exactly as it appears in that repository's LICENSE file at that commit.
 

@@ -1,0 +1,8 @@
+<cfoutput>
+	<script type="text/javascript">
+		var label = config?.label ?? "Upload";
+		var limit = ( config.limit > 0 ) ? config.limit : 10;
+
+		document.title = "#encodeForJavaScript( request.title )#";
+	</script>
+</cfoutput>
