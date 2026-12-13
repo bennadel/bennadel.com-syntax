@@ -289,7 +289,7 @@ if (!UPDATE) {
 	// Must fall through to plain text. Fence tags a human writes when they mean
 	// "no highlighting", plus the junk that a twenty-year archive accumulates.
 	var mustBePlain = [
-		"text", "txt", "plain", "plaintext", "none", "code", "output", "log",
+		"text", "txt", "plain", "plaintext", "none", "code", "log",
 		"terminal", "pre", "raw", "data", "config", "error", "stacktrace",
 		"example", "pseudocode", "markup", "template", "", "   ",
 		"not-a-real-language"
@@ -353,6 +353,10 @@ if (!UPDATE) {
 		// opaque. Listed here so the grammar cannot vanish now that it is relied
 		// on. See prompts-and-output.console.code.
 		["console", "text.shell-session"],
+		// Also not in the original scan. A local grammar, not Linguist's: output
+		// stays plain and only `#` commentary lines are colored. See
+		// log-with-commentary.output.code.
+		["output", "text.output"],
 		["csv", "source.csv"],
 		["diff", "source.diff"],
 		["md", "text.md"],

@@ -1,0 +1,18 @@
+## First request (after this.name change) triggers re-init
+## of the ColdFusion application.
+
+[INFO] 36.169 - [App_01][ID: E]: Pseudo constructor
+[INFO] 36.171 - [App_01][ID: E]: Pausing for 20000ms
+
+# Shell keywords, quotes, variables and key=value pairs in output stay plain.
+[ERROR] if done then "quoted" 'single' $var ${x} `tick` = 1 * 2
+count=5 items
+Error: thing failed at line 12 (true, false, null)
+Host example.com Port 22 User ben
+2026-12-13T10:00:00Z GET /index.cfm?a=1&b=2#section 200 <b>ok</b>
+
+# A mid-line hash is not a comment.
+Fixed in issue #12, written in C#.
+    # An indented comment is still a comment.
+	# So is a tab-indented one.
+#no-space comment

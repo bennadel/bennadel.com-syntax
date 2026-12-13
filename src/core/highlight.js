@@ -6,6 +6,7 @@ import sourceJsRegexp from "@wooorm/starry-night/source.js.regexp";
 import {toHtml} from "hast-util-to-html";
 
 import {loadCfmlGrammars} from "../grammars/cfml.js";
+import {output} from "../grammars/output.js";
 import {promql} from "../grammars/promql.js";
 import {patchStockGrammars} from "../grammars/stock.js";
 import {resolveScope} from "./resolve.js";
@@ -127,9 +128,10 @@ export async function init(config) {
 	// any fence tag resolve here -- the same isolation the CFML grammars above
 	// get by having their lists emptied at load.
 	//
-	// PromQL is the opposite case: Linguist has no grammar for it, so it keeps
-	// its own `names` and the `promql` fence tag resolves without an override.
-	await starryNight.register([...grammars, sourceJsRegexp, promql]);
+	// PromQL and output are the opposite case: Linguist has no grammar for
+	// either, so each keeps its own `names` and its fence tag resolves without
+	// an override.
+	await starryNight.register([...grammars, sourceJsRegexp, promql, output]);
 
 	return starryNight;
 }
