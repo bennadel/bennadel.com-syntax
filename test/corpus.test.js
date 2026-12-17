@@ -678,6 +678,32 @@ if (!UPDATE) {
 	assertEqual("string metadata value after a call value still highlights",
 		metadata.html.includes("<span class=\"pl-pds\">\"</span>x<span class=\"pl-pds\">\"</span>"), true);
 
+	// -- tag name at end of line --------------------------------------------------
+
+	// Upstream's tag-in-script rule accepts a tag name with nothing after it on
+	// the line, so `return collection` followed by a leading-dot chain read the
+	// chain as tag attributes. The tag-name-at-eol patch keeps that form only
+	// when the name is the first thing on its line.
+	var eolName = highlight(
+		"<cfscript>\nreturn collection\n\t.map( a, b )\n;\nx = query\n\t.filter( a );\n</cfscript>",
+		"cfm"
+	);
+	assertEqual("tag-named variable at end of line does not swallow the chain",
+		eolName.html.includes("pl-ii"), false);
+	assertEqual("tag-named variable after return is a variable",
+		eolName.html.includes("<span class=\"pl-smi\">collection</span>"), true);
+
+	// The forms the bare-at-end-of-line branch exists for must still be tags:
+	// a brace on the next line, and attributes starting on the next line.
+	var eolTag = highlight(
+		"<cfscript>\ntransaction\n{\n\tx = 1;\n}\nhttp\n\turl=\"x\";\n</cfscript>",
+		"cfm"
+	);
+	assertEqual("tag name alone on its line before a brace is still a tag",
+		eolTag.html.includes("<span class=\"pl-ent\">transaction</span>"), true);
+	assertEqual("tag name alone on its line before attributes is still a tag",
+		eolTag.html.includes("<span class=\"pl-ent\">http</span>"), true);
+
 	// -- bad angle bracket ----------------------------------------------------------
 
 	// A `<` that opens no tag rendered invalid.illegal -> pl-ii, which lights up
@@ -1258,8 +1284,8 @@ if (!UPDATE) {
 			"source.sql:statement-keywords,ddl-keywords",
 			"source.ts:method-name-lists,console-global,object-keys,template-property,property-names",
 			"text.html.basic:comment-hyphens,doctype-capture",
-			"embedding.cfml:bare-include,safe-navigation,tag-island,custom-tag-digits,function-metadata,bad-ampersand,comment-hyphens,bad-angle-bracket,doctype-capture,method-name-lists,console-global,object-keys,column-words,ddl-keywords",
-			"embedding.cfml.cfs:bare-include,safe-navigation,tag-island,custom-tag-digits,function-metadata,bad-ampersand,comment-hyphens,bad-angle-bracket,doctype-capture,method-name-lists,console-global,object-keys,column-words,ddl-keywords"
+			"embedding.cfml:bare-include,safe-navigation,tag-island,custom-tag-digits,function-metadata,tag-name-at-eol,bad-ampersand,comment-hyphens,bad-angle-bracket,doctype-capture,method-name-lists,console-global,object-keys,column-words,ddl-keywords",
+			"embedding.cfml.cfs:bare-include,safe-navigation,tag-island,custom-tag-digits,function-metadata,tag-name-at-eol,bad-ampersand,comment-hyphens,bad-angle-bracket,doctype-capture,method-name-lists,console-global,object-keys,column-words,ddl-keywords"
 		].join(" | "));
 
 	// The vendored files are byte-identical to upstream, and this is what makes

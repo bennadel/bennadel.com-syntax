@@ -190,6 +190,7 @@ Where this service renders differently from the published grammars, the differen
 - **CFML**: a bare `&` in URLs and attribute values is not flagged as an error.
 - **CFML**: digits in custom tag names (`<cf_h1>`, `<html:h1>`) are not flagged as errors.
 - **CFML**: call expressions in function metadata (`cachedWithin = createTimeSpan(...)`) highlight as expressions, not errors.
+- **CFML**: a variable named like a tag (`collection`, `query`, `file`) at the end of a line, as in `return collection` before a `.map(` chain, highlights as a variable, and the chain below it is not flagged as errors.
 - **CFML**: `<`, `<=` and `<>` in cfquery SQL bodies are not flagged as errors.
 - **CFML**: common column names (`name`, `type`, `value`, `status`, `data`) are not colored as SQL keywords inside cfquery bodies.
 - **CFML**: a block written with tags highlights as tags even when the fence says script (`cfc`, `cfs`, `cfscript`).

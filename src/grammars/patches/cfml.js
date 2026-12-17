@@ -12,6 +12,8 @@
 *   custom-tag-digits   digits in custom tag names are not errors
 *   function-metadata   call expressions in function metadata highlight as
 *                       expressions, not errors
+*   tag-name-at-eol     a variable named like a tag (`collection`, `query`)
+*                       ending a line is not read as a tag statement
 */
 
 import {CFML_TAG, CFML_SCRIPT} from "../scopes.js";
@@ -335,6 +337,73 @@ function functionMetadataInCfml(grammar) {
 	region[0].patterns[0].include = TO;
 }
 
+/**
+* A variable named like a tag, at the end of a line, swallows the next line as
+* tag attributes:
+*
+*   return collection
+*     .map( operator, parallel )    <-- pl-ii on `.map(`, `,` and `)`
+*   ;
+*
+* The tag-in-script rule claims any of ~180 tag names -- `collection`, `query`,
+* `file`, `index`, `map`, `table`, ... -- when the lookahead after the name
+* accepts it:
+*
+*   (?=\s+[a-zA-Z0-9:-]+\s*(?:[=;{]|$)|\s*(?:\{|$))
+*
+* The final `\s*$` accepts the name with nothing after it on the line, which is
+* there for a tag whose brace or attributes start on the next line. Once the
+* rule begins it scans attributes until `;` or `}`, so a leading-dot method
+* chain renders as attribute names and, for anything an attribute name cannot
+* contain, invalid.illegal.attribute-name.cfml: white on red.
+*
+* The patch keeps the bare-at-end-of-line form only when the name is also the
+* first thing on its line -- the only place a tag statement can stand. After
+* `return`, `=`, `(` or any other expression context the name falls through to
+* the identifier rules. The other two lookahead branches are unchanged.
+*
+* Keyed on the exact upstream lookahead and preamble, so any upstream edit to
+* this rule makes the load throw rather than splicing into a regex that no
+* longer has this shape.
+*/
+var patchTagNameAtEol = {
+	name: "tag-name-at-eol",
+	branches: new Map([
+		[CFML_TAG, tagNameAtEolInCfml],
+		[CFML_SCRIPT, tagNameAtEolInCfml]
+	])
+};
+
+function tagNameAtEolInCfml(grammar) {
+	var TARGET = "source-cfml-script-tag-in-script";
+	var PREFIX = "(?x)\\b\n(?i:\n";
+	var SUFFIX = "\n)(?=\\s+[a-zA-Z0-9:-]+\\s*(?:[=;{]|$)|\\s*(?:\\{|$))";
+
+	var patterns = grammar.repository[TARGET].patterns;
+
+	var rules = patterns.filter((p) =>
+		typeof p.begin === "string" && p.begin.startsWith(PREFIX) && p.begin.endsWith(SUFFIX)
+	);
+
+	if (rules.length !== 1 || !/\|collection\|/.test(rules[0].begin)) {
+		throw new Error(`${grammar.scopeName}: ${TARGET} no longer has exactly one tag-name rule with the upstream lookahead; re-derive tagNameAtEolInCfml or remove it`);
+	}
+
+	var rule = rules[0];
+	var names = rule.begin.slice(PREFIX.length, -SUFFIX.length);
+
+	rule.begin = (
+		"(?x)\n" +
+		"\\b(?i:\n" + names + "\n)(?=\\s+[a-zA-Z0-9:-]+\\s*(?:[=;{]|$)|\\s*\\{)\n" +
+		"|\n" +
+		"^\\s*(?i:\n" + names + "\n)(?=\\s*$)"
+	);
+
+	// The names group is repeated, so the second copy is capture 2; scope it
+	// as upstream scopes capture 1.
+	rule.beginCaptures["2"] = structuredClone(rule.beginCaptures["1"]);
+}
+
 // Last in the file: `var` hoists the binding, not the value, so this list has
 // to follow the descriptors it names.
-export var PATCHES = [patchBareInclude, patchSafeNavigation, patchTagIsland, patchCustomTagDigits, patchFunctionMetadata];
+export var PATCHES = [patchBareInclude, patchSafeNavigation, patchTagIsland, patchCustomTagDigits, patchFunctionMetadata, patchTagNameAtEol];

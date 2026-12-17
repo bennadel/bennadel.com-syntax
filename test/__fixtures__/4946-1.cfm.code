@@ -1,0 +1,105 @@
+<cfscript>
+
+	values = [ 1, 2, 3, 4, 5 ];
+
+	// Mapper function will return an ARRAY. If the array is empty, the input value will
+	// be spliced out of the results. If the array is populated, the elements will be
+	// spliced into the results.
+	mapper = ( value, index, collection ) => {
+
+		// Splice OUT even values.
+		if ( isEven( value ) ) {
+
+			return [];
+
+		}
+
+		// Splice IN odd values with extras.
+		return [
+			"Odd Value: #value#",
+			"// --> Doubled: #( value * 2 )#",
+			"// --> Original Index: #index#",
+		];
+
+	};
+
+	writeDump(
+		label = "Normal Iteration",
+		var = arrayFlatMap( values, mapper )
+	);
+	writeDump(
+		label = "Parallel Iteration",
+		var = arrayFlatMap( values, mapper, true )
+	);
+
+	// ------------------------------------------------------------------------------- //
+	// ------------------------------------------------------------------------------- //
+
+	/**
+	* I map one array onto another array using the given operator. The results are then
+	* flattened by 1 level.
+	*/
+	private array function arrayFlatMap(
+		required array collection,
+		required function operator,
+		boolean parallel = false,
+		numeric maxThreadCount = 20
+		) {
+
+		// When needing parallel iteration, there's no ColdFusion-native way to run the
+		// reduce() method in parallel. As such, we'll implement the parallel pathway
+		// using a two-pass approach: map then reduce.
+		if ( parallel ) {
+
+			return collection
+				.map( operator, parallel, maxThreadCount )
+				.reduce( arrayAppendAll, [] )
+			;
+
+		}
+
+		// For non-parallel iteration, we can map and reduce in a single pass.
+		return collection.reduce(
+			( reduction, value, index, array ) => {
+
+				return arrayAppendAll( reduction, operator( value, index, array ) );
+
+			},
+			[]
+		);
+
+	}
+
+
+	/**
+	* I append the given value to the collection. If the value is an array, all of the
+	* top-level elements are appended to the collection.
+	*/
+	private array function arrayAppendAll(
+		required array collection,
+		any value
+		) {
+
+		return collection.append( value, isArray( value ) );
+
+	}
+
+
+	/**
+	* I determine if the given value is even.
+	*/
+	private boolean function isEven( required numeric value ) {
+
+		// If we're not working with integers, this is an irrelevant decision.
+		if ( int( value ) != value ) {
+
+			return false;
+
+		}
+
+		return ! ( value % 2 );
+
+	}
+
+</cfscript>
+

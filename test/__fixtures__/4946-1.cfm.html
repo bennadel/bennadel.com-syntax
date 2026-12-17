@@ -1,0 +1,104 @@
+&lt;<span class="pl-ent">cfscript</span>&gt;
+
+	<span class="pl-smi">values</span> <span class="pl-k">=</span> [ <span class="pl-c1">1</span>, <span class="pl-c1">2</span>, <span class="pl-c1">3</span>, <span class="pl-c1">4</span>, <span class="pl-c1">5</span> ];
+
+	<span class="pl-c">// Mapper function will return an ARRAY. If the array is empty, the input value will</span>
+	<span class="pl-c">// be spliced out of the results. If the array is populated, the elements will be</span>
+	<span class="pl-c">// spliced into the results.</span>
+	<span class="pl-en">mapper</span> <span class="pl-k">=</span> ( <span class="pl-smi">value</span>, <span class="pl-smi">index</span>, <span class="pl-smi">collection</span> ) <span class="pl-k">=&gt;</span> {
+
+		<span class="pl-c">// Splice OUT even values.</span>
+		<span class="pl-k">if</span> ( <span class="pl-en">isEven</span>( <span class="pl-smi">value</span> ) ) {
+
+			<span class="pl-k">return</span> [];
+
+		}
+
+		<span class="pl-c">// Splice IN odd values with extras.</span>
+		<span class="pl-k">return</span> [
+			<span class="pl-s"><span class="pl-pds">"</span>Odd Value: #<span class="pl-smi">value</span>#<span class="pl-pds">"</span></span>,
+			<span class="pl-s"><span class="pl-pds">"</span>// --&gt; Doubled: #( <span class="pl-smi">value</span> <span class="pl-k">*</span> <span class="pl-c1">2</span> )#<span class="pl-pds">"</span></span>,
+			<span class="pl-s"><span class="pl-pds">"</span>// --&gt; Original Index: #<span class="pl-smi">index</span>#<span class="pl-pds">"</span></span>,
+		];
+
+	};
+
+	<span class="pl-c1">writeDump</span>(
+		<span class="pl-e">label</span> <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">"</span>Normal Iteration<span class="pl-pds">"</span></span>,
+		<span class="pl-e">var</span> <span class="pl-k">=</span> <span class="pl-en">arrayFlatMap</span>( <span class="pl-smi">values</span>, <span class="pl-smi">mapper</span> )
+	);
+	<span class="pl-c1">writeDump</span>(
+		<span class="pl-e">label</span> <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">"</span>Parallel Iteration<span class="pl-pds">"</span></span>,
+		<span class="pl-e">var</span> <span class="pl-k">=</span> <span class="pl-en">arrayFlatMap</span>( <span class="pl-smi">values</span>, <span class="pl-smi">mapper</span>, <span class="pl-c1">true</span> )
+	);
+
+	<span class="pl-c">// ------------------------------------------------------------------------------- //</span>
+	<span class="pl-c">// ------------------------------------------------------------------------------- //</span>
+
+	<span class="pl-c">/**</span>
+<span class="pl-c">	* I map one array onto another array using the given operator. The results are then</span>
+<span class="pl-c">	* flattened by 1 level.</span>
+<span class="pl-c">	*/</span>
+	<span class="pl-k">private</span> <span class="pl-c1">array</span> <span class="pl-k">function</span> <span class="pl-en">arrayFlatMap</span>(
+		<span class="pl-k">required</span> <span class="pl-c1">array</span> <span class="pl-smi">collection</span>,
+		<span class="pl-k">required</span> <span class="pl-c1">function</span> <span class="pl-smi">operator</span>,
+		<span class="pl-c1">boolean</span> <span class="pl-smi">parallel</span> <span class="pl-k">=</span> <span class="pl-c1">false</span>,
+		<span class="pl-c1">numeric</span> <span class="pl-smi">maxThreadCount</span> <span class="pl-k">=</span> <span class="pl-c1">20</span>
+		) {
+
+		<span class="pl-c">// When needing parallel iteration, there's no ColdFusion-native way to run the</span>
+		<span class="pl-c">// reduce() method in parallel. As such, we'll implement the parallel pathway</span>
+		<span class="pl-c">// using a two-pass approach: map then reduce.</span>
+		<span class="pl-k">if</span> ( <span class="pl-smi">parallel</span> ) {
+
+			<span class="pl-k">return</span> <span class="pl-smi">collection</span>
+				.<span class="pl-c1">map</span>( <span class="pl-smi">operator</span>, <span class="pl-smi">parallel</span>, <span class="pl-smi">maxThreadCount</span> )
+				.<span class="pl-c1">reduce</span>( <span class="pl-smi">arrayAppendAll</span>, [] )
+			;
+
+		}
+
+		<span class="pl-c">// For non-parallel iteration, we can map and reduce in a single pass.</span>
+		<span class="pl-k">return</span> <span class="pl-smi">collection</span>.<span class="pl-c1">reduce</span>(
+			( <span class="pl-smi">reduction</span>, <span class="pl-smi">value</span>, <span class="pl-smi">index</span>, <span class="pl-smi">array</span> ) <span class="pl-k">=&gt;</span> {
+
+				<span class="pl-k">return</span> <span class="pl-en">arrayAppendAll</span>( <span class="pl-smi">reduction</span>, <span class="pl-en">operator</span>( <span class="pl-smi">value</span>, <span class="pl-smi">index</span>, <span class="pl-smi">array</span> ) );
+
+			},
+			[]
+		);
+
+	}
+
+
+	<span class="pl-c">/**</span>
+<span class="pl-c">	* I append the given value to the collection. If the value is an array, all of the</span>
+<span class="pl-c">	* top-level elements are appended to the collection.</span>
+<span class="pl-c">	*/</span>
+	<span class="pl-k">private</span> <span class="pl-c1">array</span> <span class="pl-k">function</span> <span class="pl-en">arrayAppendAll</span>(
+		<span class="pl-k">required</span> <span class="pl-c1">array</span> <span class="pl-smi">collection</span>,
+		<span class="pl-c1">any</span> <span class="pl-smi">value</span>
+		) {
+
+		<span class="pl-k">return</span> <span class="pl-smi">collection</span>.<span class="pl-c1">append</span>( <span class="pl-smi">value</span>, <span class="pl-c1">isArray</span>( <span class="pl-smi">value</span> ) );
+
+	}
+
+
+	<span class="pl-c">/**</span>
+<span class="pl-c">	* I determine if the given value is even.</span>
+<span class="pl-c">	*/</span>
+	<span class="pl-k">private</span> <span class="pl-c1">boolean</span> <span class="pl-k">function</span> <span class="pl-en">isEven</span>( <span class="pl-k">required</span> <span class="pl-c1">numeric</span> <span class="pl-smi">value</span> ) {
+
+		<span class="pl-c">// If we're not working with integers, this is an irrelevant decision.</span>
+		<span class="pl-k">if</span> ( <span class="pl-c1">int</span>( <span class="pl-smi">value</span> ) <span class="pl-k">!=</span> <span class="pl-smi">value</span> ) {
+
+			<span class="pl-k">return</span> <span class="pl-c1">false</span>;
+
+		}
+
+		<span class="pl-k">return</span> <span class="pl-k">!</span> ( <span class="pl-smi">value</span> <span class="pl-k">%</span> <span class="pl-c1">2</span> );
+
+	}
+
+&lt;/<span class="pl-ent">cfscript</span>&gt;
